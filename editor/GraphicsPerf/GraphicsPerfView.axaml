@@ -1,0 +1,410 @@
+<!--
+ * @file GraphicsPerfView.axaml
+ * @author Xein
+ * @date 15 Dec 2026
+-->
+
+<t:ToolView xmlns="https://github.com/avaloniaui"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+            xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+            xmlns:local="using:editor.GraphicsPerf"
+            xmlns:t="using:editor.Tools"
+            xmlns:elements="using:editor.Components.Elements"
+            mc:Ignorable="d"
+            d:DesignWidth="460"
+            d:DesignHeight="900"
+            x:Class="editor.GraphicsPerf.GraphicsPerfView"
+            x:DataType="local:GraphicsPerfViewModel">
+
+	<Design.DataContext>
+		<local:GraphicsPerfViewModel UseSample="True" />
+	</Design.DataContext>
+
+	<t:ToolView.Resources>
+		<ResourceDictionary>
+			<ResourceDictionary.MergedDictionaries>
+				<ResourceInclude Source="avares://editor/Resources/EditorColors.axaml" />
+			</ResourceDictionary.MergedDictionaries>
+
+			<!-- render phases -->
+			<t:BrushList x:Key="PhaseColors">
+				<StaticResource ResourceKey="Blue" />
+				<StaticResource ResourceKey="Green" />
+				<StaticResource ResourceKey="Orange" />
+				<StaticResource ResourceKey="Magenta" />
+				<StaticResource ResourceKey="Cyan" />
+				<StaticResource ResourceKey="Red" />
+				<StaticResource ResourceKey="Yellow" />
+				<StaticResource ResourceKey="Beige" />
+			</t:BrushList>
+
+			<!-- pass colors -->
+			<t:BrushList x:Key="PassColors"
+			             Fallback="{StaticResource Bg5}">
+				<StaticResource ResourceKey="Red" />
+				<StaticResource ResourceKey="Orange" />
+				<StaticResource ResourceKey="Yellow" />
+				<StaticResource ResourceKey="Green" />
+				<StaticResource ResourceKey="Cyan" />
+				<StaticResource ResourceKey="Blue" />
+				<StaticResource ResourceKey="Magenta" />
+				<StaticResource ResourceKey="Beige" />
+				<StaticResource ResourceKey="BrightRed" />
+				<StaticResource ResourceKey="BrightOrange" />
+				<StaticResource ResourceKey="BrightYellow" />
+				<StaticResource ResourceKey="BrightGreen" />
+				<StaticResource ResourceKey="BrightCyan" />
+				<StaticResource ResourceKey="BrightBlue" />
+				<StaticResource ResourceKey="BrightMagenta" />
+				<StaticResource ResourceKey="BrightBeige" />
+			</t:BrushList>
+		</ResourceDictionary>
+	</t:ToolView.Resources>
+
+	<t:ToolView.Styles>
+		<!-- graphs -->
+		<Style Selector="local|FrameGraph">
+			<Setter Property="Height" Value="64" />
+			<Setter Property="Fill" Value="{DynamicResource Bg1}" />
+			<Setter Property="GoodBrush" Value="{DynamicResource Green}" />
+			<Setter Property="WarnBrush" Value="{DynamicResource Orange}" />
+			<Setter Property="BadBrush" Value="{DynamicResource Red}" />
+			<Setter Property="GpuBrush" Value="{DynamicResource Magenta}" />
+			<Setter Property="HoverBrush" Value="{DynamicResource Bg4}" />
+			<Setter Property="BudgetBrush" Value="{DynamicResource TextMuted}" />
+			<Setter Property="LabelBrush" Value="{DynamicResource TextMuted}" />
+		</Style>
+	</t:ToolView.Styles>
+
+	<DockPanel VerticalSpacing="6">
+		<!-- summary over the tabs -->
+		<StackPanel DockPanel.Dock="Top"
+		            Spacing="6">
+			<Grid ColumnSpacing="10"
+			      RowSpacing="2"
+			      RowDefinitions="Auto,Auto">
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="Auto"
+					                  MinWidth="96" />
+					<ColumnDefinition Width="Auto"
+					                  MinWidth="80" />
+					<ColumnDefinition Width="Auto"
+					                  MinWidth="90" />
+					<ColumnDefinition Width="Auto" />
+				</Grid.ColumnDefinitions>
+				<t:LevelText Classes="big"
+				             Text="{Binding Fps.Text}"
+				             Level="{Binding Fps.Level}" />
+				<ContentControl Grid.Column="1"
+				                Content="{Binding FrameStats[0]}" />
+				<ContentControl Grid.Column="2"
+				                Content="{Binding FrameStats[1]}" />
+				<ContentControl Grid.Column="3"
+				                Content="{Binding FrameStats[2]}" />
+				<ContentControl Grid.Row="1"
+				                Content="{Binding CostStats[0]}" />
+				<ContentControl Grid.Row="1"
+				                Grid.Column="1"
+				                Content="{Binding CostStats[1]}" />
+				<ContentControl Grid.Row="1"
+				                Grid.Column="2"
+				                Content="{Binding CostStats[2]}" />
+				<ContentControl Grid.Row="1"
+				                Grid.Column="3"
+				                Content="{Binding CostStats[3]}" />
+			</Grid>
+
+			<local:FrameGraph Intervals="{Binding IntervalHistory}"
+			                  GpuTimes="{Binding GpuHistory}"
+			                  Budget="{Binding BudgetMs}"
+			                  GpuMs="{Binding GpuMs}"
+			                  P99="{Binding P99Ms}" />
+			<t:StackedBar Segments="{Binding PhaseSegments}"
+			              Total="{Binding FrameMs}"
+			              Palette="{StaticResource PhaseColors}"
+			              Margin="0" />
+			<t:Rows ItemsSource="{Binding Verdicts}" />
+		</StackPanel>
+
+		<t:ToolTabs SelectedIndex="{Binding SelectedTab}">
+			<!-- frame -->
+			<TabItem Header="Frame">
+				<t:Page>
+					<ItemsControl ItemsSource="{Binding FramePhases}"
+					              Grid.IsSharedSizeScope="True">
+						<ItemsControl.ItemTemplate>
+							<DataTemplate DataType="local:FramePhase">
+								<Grid Classes="cells">
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="Auto" SharedSizeGroup="A" />
+										<ColumnDefinition Width="64" />
+										<ColumnDefinition Width="*" />
+									</Grid.ColumnDefinitions>
+									<StackPanel Classes="named">
+										<Border Classes="swatch"
+										        Background="{Binding Index, Converter={x:Static t:Pick.Instance}, ConverterParameter={StaticResource PhaseColors}}" />
+										<TextBlock Text="{Binding Label}" />
+									</StackPanel>
+									<TextBlock Grid.Column="1" Text="{Binding Ms}" />
+									<ContentControl Grid.Column="2" Content="{Binding Share}" />
+								</Grid>
+							</DataTemplate>
+						</ItemsControl.ItemTemplate>
+					</ItemsControl>
+
+					<t:Rows ItemsSource="{Binding GameThread}" />
+				</t:Page>
+			</TabItem>
+
+			<!-- gpu -->
+			<TabItem Header="GPU">
+				<Grid>
+					<TextBlock Classes="muted"
+					           VerticalAlignment="Top"
+					           Text="{Binding GpuEmpty}"
+					           IsVisible="{Binding !HasPasses}" />
+
+					<DockPanel IsVisible="{Binding HasPasses}">
+						<StackPanel DockPanel.Dock="Top"
+						            Spacing="6"
+						            Margin="0,0,12,6">
+							<TextBlock Text="{Binding GraphicsQueue}" />
+							<WrapPanel ItemSpacing="6"
+							           LineSpacing="4">
+								<ContentControl Content="{Binding BaselineDelta}"
+								                IsVisible="{Binding HasBaseline}" />
+								<TextBlock Classes="muted"
+								           Text="{Binding BaselineText}"
+								           IsVisible="{Binding HasBaseline}" />
+								<Button Classes="small"
+								        Content="Set baseline"
+								        Command="{Binding SetBaselineCommand}" />
+								<Button Classes="small"
+								        Content="Clear"
+								        Command="{Binding ClearBaselineCommand}"
+								        IsVisible="{Binding HasBaseline}" />
+							</WrapPanel>
+							<t:StackedBar Segments="{Binding PassSegments}"
+							              Total="{Binding GraphicsMs}"
+							              Palette="{StaticResource PassColors}" />
+							<Grid ColumnSpacing="12"
+							      ColumnDefinitions="*,*">
+								<TextBlock Text="Hide idle passes" />
+								<elements:BoolBox Grid.Column="1"
+								                  Classes="compact-field"
+								                  Value="{Binding HideIdle}" />
+							</Grid>
+						</StackPanel>
+
+						<!-- sorts like the physics tables, the header sets the column widths the rows share -->
+						<t:Table Margin="0,0,12,0"
+						         ItemsSource="{Binding Passes}"
+						         SortState="{Binding PassSort}">
+							<t:Column Header="Pass"
+							          Text="{Binding Name}"
+							          Level="{Binding Shade}"
+							          Tip="{Binding Tip}"
+							          Swatch="{Binding ColorIndex, Converter={x:Static t:Pick.Instance}, ConverterParameter={StaticResource PassColors}}" />
+							<t:Column Header="GPU ms" Width="70" Sort="Gpu" Text="{Binding PerFrame}" Level="{Binding Shade}" />
+							<t:Column Header="Peak" Width="58" Sort="Peak" Content="{Binding Peak}" />
+							<t:Column Header="CPU ms" Width="70" Sort="Cpu" Text="{Binding Cpu}" />
+							<t:Column Header="Runs" Width="76" Sort="Runs" Content="{Binding Runs}" />
+							<t:Column Header="Change" Width="70" Sort="Change" Content="{Binding Change}" IsVisible="{Binding HasBaseline}" />
+						</t:Table>
+					</DockPanel>
+				</Grid>
+			</TabItem>
+
+			<!-- memory -->
+			<TabItem Header="Memory">
+				<t:Page>
+					<WrapPanel ItemSpacing="6">
+						<TextBlock Classes="muted" Text="In use" />
+						<TextBlock Text="{Binding RamInUse}" />
+						<TextBlock Classes="muted" Text="{Binding RamPeak}" />
+					</WrapPanel>
+					<WrapPanel ItemSpacing="6"
+					           Background="Transparent"
+					           IsVisible="{Binding Committed, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+						<TextBlock Classes="muted" Text="Committed" />
+						<TextBlock Text="{Binding Committed}" />
+					</WrapPanel>
+
+					<t:Heading Text="Voxel pools" />
+					<ItemsControl ItemsSource="{Binding Pools}">
+						<ItemsControl.ItemTemplate>
+							<DataTemplate DataType="local:PoolItem">
+								<StackPanel Spacing="2"
+								            Margin="0,0,0,4">
+									<TextBlock Classes="muted"
+									           Text="{Binding Missing}"
+									           IsVisible="{Binding !Created}" />
+									<ContentControl Content="{Binding Fill}"
+									                IsVisible="{Binding Created}" />
+								</StackPanel>
+							</DataTemplate>
+						</ItemsControl.ItemTemplate>
+					</ItemsControl>
+					<t:Settings ItemsSource="{Binding Limits.Items}" />
+
+					<t:Heading Text="GPU memory heaps" />
+					<TextBlock Classes="warn"
+					           TextWrapping="Wrap"
+					           Text="Estimated: VK_EXT_memory_budget is unavailable"
+					           IsVisible="{Binding HeapsEstimated}" />
+					<ItemsControl ItemsSource="{Binding Heaps}">
+						<ItemsControl.ItemTemplate>
+							<DataTemplate DataType="local:HeapItem">
+								<StackPanel Spacing="2"
+								            Margin="0,0,0,4">
+									<WrapPanel ItemSpacing="6">
+										<TextBlock Text="{Binding Title}" />
+										<TextBlock Classes="muted" Text="{Binding Total}" />
+									</WrapPanel>
+									<ContentControl Content="{Binding Usage}" />
+									<TextBlock Classes="muted"
+									           Text="{Binding Allocations}" />
+									<TextBlock Classes="muted"
+									           Text="{Binding Blocks}" />
+								</StackPanel>
+							</DataTemplate>
+						</ItemsControl.ItemTemplate>
+					</ItemsControl>
+
+					<t:Heading Text="Uploads" />
+					<t:Rows ItemsSource="{Binding Uploads}" />
+					<ContentControl Content="{Binding Staging}" />
+					<ContentControl Content="{Binding VideoCache}" />
+					<TextBlock Classes="muted"
+					           TextWrapping="Wrap"
+					           Text="{Binding VideoNote}"
+					           IsVisible="{Binding VideoNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+					<t:Heading Text="Async compute" />
+					<t:Rows ItemsSource="{Binding Compute}" />
+					<TextBlock Classes="muted" Text="{Binding Tickets}" />
+				</t:Page>
+			</TabItem>
+
+			<!-- scene -->
+			<TabItem Header="Scene">
+				<t:Page>
+					<TextBlock Classes="muted"
+					           Text="No frame"
+					           IsVisible="{Binding !HasFrame}" />
+					<StackPanel Spacing="4"
+					            IsVisible="{Binding HasFrame}">
+						<t:Rows ItemsSource="{Binding Scene}" />
+						<StackPanel Spacing="4"
+						            IsVisible="{Binding HasClipmap}">
+							<t:Heading Text="Radiance clipmap fill" />
+							<WrapPanel ItemSpacing="6">
+								<TextBlock Text="{Binding ClipEdits}" />
+								<TextBlock Classes="warn"
+								           Text="full, the rest merged into the last box"
+								           IsVisible="{Binding ClipFull}" />
+							</WrapPanel>
+							<TextBlock Classes="warn"
+							           TextWrapping="Wrap"
+							           Text="Change history lost so every level refilled whole"
+							           IsVisible="{Binding HistoryLost}" />
+							<ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+								<StackPanel Grid.IsSharedSizeScope="True">
+									<Grid Classes="cells">
+										<Grid.ColumnDefinitions>
+											<ColumnDefinition Width="Auto" SharedSizeGroup="A" />
+											<ColumnDefinition Width="Auto" SharedSizeGroup="B" />
+											<ColumnDefinition Width="Auto" SharedSizeGroup="C" />
+											<ColumnDefinition Width="Auto" SharedSizeGroup="D" />
+											<ColumnDefinition Width="Auto" SharedSizeGroup="E" />
+										</Grid.ColumnDefinitions>
+										<TextBlock Classes="head" Text="Level" />
+										<TextBlock Classes="head" Grid.Column="1" Text="Boxes" />
+										<TextBlock Classes="head" Grid.Column="2" Text="Cells" />
+										<TextBlock Classes="head" Grid.Column="3" Text="Largest box" />
+										<TextBlock Classes="head" Grid.Column="4" Text="Queued" />
+									</Grid>
+									<ItemsControl ItemsSource="{Binding ClipLevels}">
+										<ItemsControl.ItemTemplate>
+											<DataTemplate DataType="local:ClipRow">
+												<Grid Classes="cells">
+													<Grid.ColumnDefinitions>
+														<ColumnDefinition Width="Auto" SharedSizeGroup="A" />
+														<ColumnDefinition Width="Auto" SharedSizeGroup="B" />
+														<ColumnDefinition Width="Auto" SharedSizeGroup="C" />
+														<ColumnDefinition Width="Auto" SharedSizeGroup="D" />
+														<ColumnDefinition Width="Auto" SharedSizeGroup="E" />
+													</Grid.ColumnDefinitions>
+													<TextBlock Text="{Binding Level}" />
+													<TextBlock Grid.Column="1" Text="{Binding Boxes}" />
+													<TextBlock Grid.Column="2" Text="{Binding Cells}" />
+													<TextBlock Grid.Column="3" Text="{Binding Largest}" />
+													<TextBlock Grid.Column="4" Text="{Binding Queued}" />
+												</Grid>
+											</DataTemplate>
+										</ItemsControl.ItemTemplate>
+									</ItemsControl>
+								</StackPanel>
+							</ScrollViewer>
+						</StackPanel>
+					</StackPanel>
+				</t:Page>
+			</TabItem>
+
+			<!-- shadows -->
+			<TabItem Header="Shadows">
+				<t:Page>
+					<StackPanel Spacing="4"
+					            IsVisible="{Binding HasSlots}">
+						<t:Heading Text="Slots" />
+						<ItemsControl ItemsSource="{Binding Slots}">
+							<ItemsControl.ItemsPanel>
+								<ItemsPanelTemplate>
+									<UniformGrid Rows="1"
+									             ColumnSpacing="8" />
+								</ItemsPanelTemplate>
+							</ItemsControl.ItemsPanel>
+						</ItemsControl>
+					</StackPanel>
+					<t:Heading Text="Settings" />
+					<t:Settings ItemsSource="{Binding ShadowSettings.Items}" />
+				</t:Page>
+			</TabItem>
+
+			<!-- quality -->
+			<TabItem Header="Quality">
+				<t:Page>
+					<WrapPanel ItemSpacing="6"
+					           Margin="0,0,0,4">
+						<ContentControl Content="{Binding Tracing}" />
+						<TextBlock Classes="muted" Text="{Binding TracingReason}" />
+					</WrapPanel>
+					<t:Settings ItemsSource="{Binding Preset.Items}" />
+					<t:Settings ItemsSource="{Binding Hdr.Items}" />
+					<ItemsControl ItemsSource="{Binding QualityWarnings}"
+					              IsVisible="{Binding HasQualityWarnings}">
+						<ItemsControl.ItemsPanel>
+							<ItemsPanelTemplate>
+								<StackPanel Spacing="4" />
+							</ItemsPanelTemplate>
+						</ItemsControl.ItemsPanel>
+						<ItemsControl.ItemTemplate>
+							<DataTemplate DataType="x:String">
+								<TextBlock Classes="warn"
+								           TextWrapping="Wrap"
+								           Text="{Binding}" />
+							</DataTemplate>
+						</ItemsControl.ItemTemplate>
+					</ItemsControl>
+					<t:Settings ItemsSource="{Binding RenderScale.Items}" />
+					<t:Heading Text="Graphics preset" />
+					<t:Settings ItemsSource="{Binding Driven.Items}" />
+					<t:Heading Text="Always" />
+					<t:Settings ItemsSource="{Binding Always.Items}" />
+				</t:Page>
+			</TabItem>
+		</t:ToolTabs>
+	</DockPanel>
+
+</t:ToolView>

@@ -1,0 +1,41 @@
+[demo_root type=toast::Node]
+m_uid @uid = VoxRoot0001
+m_local_enabled @bool = true
+
+[camera type=renderer::Camera]
+m_uid @uid = VoxCamera01
+m_parent @uid = VoxRoot0001
+m_local_enabled @bool = true
+position @vec3 = 0 -4 2.2
+rotation @quat = -0.2588 0 0 0.9659
+m_is_main_camera @bool = true
+
+[sun type=renderer::DirectionalLight]
+m_uid @uid = VoxSun00001
+m_parent @uid = VoxRoot0001
+m_local_enabled @bool = true
+rotation @quat = -0.3827 0 0 0.9239
+m_intensity @float = 3
+
+[shape type=voxel::ProceduralVoxel]
+m_uid @uid = VoxShape001
+m_parent @uid = VoxRoot0001
+m_local_enabled @bool = true
+position @vec3 = -1.2 -1.2 0
+
+[floor type=voxel::FillVolume]
+m_uid @uid = VoxFloor001
+m_parent @uid = VoxShape001
+m_local_enabled @bool = true
+size @vec3 = 24 24 2
+id @int = 3
+m_scripts @array_uid = AIJrzaUJZJA
+
+[tower type=voxel::FillVolume]
+m_uid @uid = VoxTower001
+m_parent @uid = VoxShape001
+m_local_enabled @bool = true
+position @vec3 = 0.8 0.8 0.2
+size @vec3 = 8 8 14
+id @int = 1
+m_scripts @array_uid = AIJrzaUJZJA

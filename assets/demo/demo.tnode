@@ -1,0 +1,25 @@
+[demo_root type=toast::Node]
+m_uid @uid = DemoRoot000
+m_local_enabled @bool = true
+
+[camera type=renderer::Camera]
+m_uid @uid = DemoCamera0
+m_parent @uid = DemoRoot000
+m_local_enabled @bool = true
+position @vec3 = 0 -6 1.5
+m_is_main_camera @bool = true
+
+[cube type=renderer::MeshNode]
+m_uid @uid = DemoCube000
+m_parent @uid = DemoRoot000
+m_local_enabled @bool = true
+position @vec3 = 0 0 0.5
+m_mesh @uid = 9vI6TeHi46k
+m_material @uid = nJ_rX9rbKgE
+
+[sun type=renderer::DirectionalLight]
+m_uid @uid = DemoSun0000
+m_parent @uid = DemoRoot000
+m_local_enabled @bool = true
+rotation @quat = 0.9239 -0.3827 0 0
+m_intensity @float = 3

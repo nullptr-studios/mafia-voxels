@@ -1,0 +1,16 @@
+name = "Mafia Voxels"
+author = "nullptr Studios"
+id = "com.nullptr.mafia.voxels"
+namespace = "voxel"
+version = [1, 0, 0]
+
+dependencies = []
+
+[Metadata]
+color = "Orange"
+icon = "box"
+description = "Renderer for the John Mafia game"
+
+[Config]
+order = -64
+after_dependencies = false

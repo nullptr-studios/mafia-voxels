@@ -1,0 +1,23 @@
+build/
+out/
+.xmake/
+.toast/
+include/
+
+.vs/
+.vscode/
+.idea/
+.cache/
+compile_commands.json
+*.user
+*.pdb
+run_*.txt
+imgui.ini
+viewport.png
+build_log.txt
+
+# editor extension build output
+bin/
+obj/
+editor/obj/
+editor/bin/
