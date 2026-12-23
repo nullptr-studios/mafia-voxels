@@ -2,7 +2,7 @@ name = "Mafia Voxels"
 author = "nullptr Studios"
 id = "com.nullptr.mafia.voxels"
 namespace = "voxel"
-version = [1, 0, 0]
+version = [1, 0, 1]
 
 dependencies = []
 

@@ -10,7 +10,8 @@ add_rules("mode.debug", "mode.releasedbg", "mode.release")
 
 includes(path.join(os.getenv("TOAST_SDK"), "xmake"))
 
-add_requires("vulkan-loader", "vulkan-headers", "vulkan-memory-allocator", "vulkan-memory-allocator-hpp", "slang")
+add_requires("vulkan-loader", "vulkan-headers", "vulkan-memory-allocator", "vulkan-memory-allocator-hpp")
+add_requires("slang", { system = false }) -- slang is another thing on linux, skip system
 add_requires("ktx", "stb", "tinygltf")
 add_requires("imgui v1.92.9+b-docking", { configs = { vulkan = true } })
 
